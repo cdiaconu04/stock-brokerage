@@ -31,6 +31,9 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+    // TEMPORARY: in-memory H2 DB so the app runs locally without Docker/Postgres.
+    // Remove this (and the H2 spring.datasource.url in application.properties) when switching to a real database.
+    developmentOnly 'com.h2database:h2'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
     runtimeOnly 'org.postgresql:postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
