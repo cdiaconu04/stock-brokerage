@@ -7,6 +7,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
+
 @Entity
 @Table
 public class User {
@@ -25,23 +27,29 @@ public class User {
     private String name;
     private String email;
     private String hashedPassword;
-    
+    public Role role;
+    public LocalDate createdAt;
+
     // No arg constructor
     public User() {}
 
     // Everything constructor
-    public User(Long id, String name, String email, String hashedPassword) {
+    public User(Long id, String name, String email, String hashedPassword, Role role, LocalDate createdAt) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.hashedPassword = hashedPassword;
+        this.role = role;
+        this.createdAt = createdAt;
     }
 
     // No id constructor
-    public User(String name, String email, String hashedPassword) {
+    public User(String name, String email, String hashedPassword, Role role, LocalDate createdAt) {
         this.name = name;
         this.email = email;
         this.hashedPassword = hashedPassword;
+        this.role = role;
+        this.createdAt = createdAt;
     }
 
     public Long getId() { return this.id; }
@@ -56,4 +64,17 @@ public class User {
     public String getHashedPassword() { return this.hashedPassword; }
     public void setHashedPassword(String hashedPassword) { this.hashedPassword = hashedPassword; }
 
+    public Role getRole() { return this.role; }
+    public void setRole(Role role) { this.role = role; }
+
+    public LocalDate getCreatedAt() { return this.createdAt; }
+    public void setCreatedAt(LocalDate createdAt) { this.createdAt = createdAt; }
+    
+    public void register(String name, String email, String hashedPassword) {
+        this.name = name;
+        this.email = email;
+        this.hashedPassword = hashedPassword;
+        this.role = Role.USER;
+        this.createdAt = LocalDate.now();
+    }
 }
