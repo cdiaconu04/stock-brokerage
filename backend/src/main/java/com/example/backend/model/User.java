@@ -1,17 +1,27 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 
 @Entity
-@Table
-public class User {
+@Table(name = "users")
+public class User implements UserDetails {
     @Id
 	@SequenceGenerator(
 		name = "user_sequence",
@@ -27,7 +37,10 @@ public class User {
     private String name;
     private String email;
     private String hashedPassword;
+
+    @Enumerated(EnumType.STRING)
     public Role role;
+
     public LocalDate createdAt;
 
     // No arg constructor
@@ -61,6 +74,7 @@ public class User {
     public String getEmail() { return this.email; }
     public void setEmail(String email) { this.email = email; }
 
+    @JsonIgnore
     public String getHashedPassword() { return this.hashedPassword; }
     public void setHashedPassword(String hashedPassword) { this.hashedPassword = hashedPassword; }
 
@@ -76,5 +90,21 @@ public class User {
         this.hashedPassword = hashedPassword;
         this.role = Role.USER;
         this.createdAt = LocalDate.now();
+    }
+
+    // Users log in with their email
+    @Override
+    @JsonIgnore
+    public String getUsername() { return this.email; }
+
+    @Override
+    @JsonIgnore
+    public String getPassword() { return this.hashedPassword; }
+
+    // ROLE_ prefix so hasRole("ADMIN") etc. work
+    @Override
+    @JsonIgnore
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
     }
 }
