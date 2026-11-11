@@ -8,4 +8,9 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    // The backend's CORS only allows this origin, so fail loudly instead of moving to another port
+    port: 5173,
+    strictPort: true,
+  },
 })
