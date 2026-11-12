@@ -79,4 +79,16 @@ public class Holding {
         this.averagePrice = oldCost.add(newCost).divide(totalShares, 4, RoundingMode.HALF_UP);
         this.shares = totalShares;
     }
+
+    // Sell some of a held stock
+    public void removeShares(BigDecimal sharesToRemove) {
+        if (sharesToRemove.signum() <= 0) {
+            throw new IllegalArgumentException("Shares to remove must be positive");
+        }
+        if (sharesToRemove.compareTo(this.shares) > 0) {
+            throw new IllegalArgumentException("Cannot remove more shares than are held");
+        }
+
+        this.shares = this.shares.subtract(sharesToRemove);
+    }
 }
