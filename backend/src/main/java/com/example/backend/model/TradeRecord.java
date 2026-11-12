@@ -33,7 +33,17 @@ public class TradeRecord {
 
     public LocalDateTime tradeDate;
 
-    public Long getId() {
-        return id;
-    }
+    // Functions
+
+    public Long getId() { return this.id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getTicker() { return this.ticker; }
+    public void setTicker(String ticker) { this.ticker = ticker; }
+
+    public BigDecimal getPrice() { return this.price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
+
+    public LocalDateTime getTradeDate() { return this.tradeDate; }
+    public void setTradeDate(LocalDateTime tradeDate) { this.tradeDate = tradeDate; }
 }
