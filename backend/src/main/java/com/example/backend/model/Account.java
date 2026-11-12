@@ -41,5 +41,29 @@ public class Account {
     private Holding[] holdings;
 
     private TradeRecord[] tradeHistory;
+
+	// Functions
+
+	public Long getId() { return this.id; }
+	public void setId(Long id) { this.id = id; }
+
+	public BigDecimal getCashBalance() { return this.cashBalance; }
+	public void setCashBalance(BigDecimal cashBalance) { this.cashBalance = cashBalance; }
+
+	public Holding[] getHoldings() { return this.holdings; }
+	public void setHoldings(Holding[] holdings) { this.holdings = holdings; }
+
+	public TradeRecord[] getTradeHistory() { return this.tradeHistory; }
+	public void setTradeHistory(TradeRecord[] tradeHistory) { this.tradeHistory = tradeHistory; }
+
+	public void register() {
+		this.cashBalance = BigDecimal.ZERO;
+		this.holdings = new Holding[0];
+		this.tradeHistory = new TradeRecord[0];
+	}
+
+	public BigDecimal getTotalBalance() {
+		return BigDecimal.ZERO;
+	}
 }
 

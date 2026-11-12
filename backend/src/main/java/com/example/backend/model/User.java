@@ -23,6 +23,7 @@ import java.util.List;
 @Entity
 @Table(name = "users")
 public class User implements UserDetails {
+    // Fields
     @Id
 	@SequenceGenerator(
 		name = "user_sequence",
@@ -45,27 +46,11 @@ public class User implements UserDetails {
 
     public LocalDate createdAt;
 
-    // No arg constructor
+    public Long accountId;
+
+    // Functions
+
     public User() {}
-
-    // Everything constructor
-    public User(Long id, String name, String email, String hashedPassword, Role role, LocalDate createdAt) {
-        this.id = id;
-        this.name = name;
-        this.email = email;
-        this.hashedPassword = hashedPassword;
-        this.role = role;
-        this.createdAt = createdAt;
-    }
-
-    // No id constructor
-    public User(String name, String email, String hashedPassword, Role role, LocalDate createdAt) {
-        this.name = name;
-        this.email = email;
-        this.hashedPassword = hashedPassword;
-        this.role = role;
-        this.createdAt = createdAt;
-    }
 
     public Long getId() { return this.id; }
     public void setId(Long id) { this.id = id; }
@@ -92,6 +77,10 @@ public class User implements UserDetails {
         this.hashedPassword = hashedPassword;
         this.role = Role.USER;
         this.createdAt = LocalDate.now();
+
+        Account account = new Account();
+        account.register();
+        this.accountId = account.getId();
     }
 
     // Users log in with their email
