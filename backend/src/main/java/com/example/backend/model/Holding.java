@@ -1,10 +1,14 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
@@ -35,6 +39,11 @@ public class Holding {
     @Column(precision = 19, scale = 4)
     private BigDecimal shares;
 
+    // The account_id column on the holdings table
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
     // Functions
 
     public Holding() {}
@@ -50,6 +59,10 @@ public class Holding {
 
     public BigDecimal getShares() { return this.shares; }
     public void setShares(BigDecimal shares) { this.shares = shares; }
+
+    @JsonIgnore
+    public Account getAccount() { return this.account; }
+    public void setAccount(Account account) { this.account = account; }
 
     public void createHolding(String ticker, BigDecimal shares, BigDecimal price) {
         this.ticker = ticker;

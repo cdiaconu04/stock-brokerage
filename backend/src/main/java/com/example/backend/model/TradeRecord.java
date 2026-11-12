@@ -1,10 +1,14 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
@@ -33,6 +37,11 @@ public class TradeRecord {
 
     public LocalDateTime tradeDate;
 
+    // The account_id column on the trade_records table
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
     // Functions
 
     public Long getId() { return this.id; }
@@ -46,4 +55,9 @@ public class TradeRecord {
 
     public LocalDateTime getTradeDate() { return this.tradeDate; }
     public void setTradeDate(LocalDateTime tradeDate) { this.tradeDate = tradeDate; }
+
+    
+    @JsonIgnore
+    public Account getAccount() { return this.account; }
+    public void setAccount(Account account) { this.account = account; }
 }

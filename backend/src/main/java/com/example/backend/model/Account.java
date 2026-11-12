@@ -1,24 +1,16 @@
 package com.example.backend.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
-import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -38,9 +30,11 @@ public class Account {
 
     private BigDecimal cashBalance;
 
-    private Holding[] holdings;
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Holding> holdings = new ArrayList<>();
 
-    private TradeRecord[] tradeHistory;
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TradeRecord> tradeHistory = new ArrayList<>();
 
 	// Functions
 
@@ -50,20 +44,18 @@ public class Account {
 	public BigDecimal getCashBalance() { return this.cashBalance; }
 	public void setCashBalance(BigDecimal cashBalance) { this.cashBalance = cashBalance; }
 
-	public Holding[] getHoldings() { return this.holdings; }
-	public void setHoldings(Holding[] holdings) { this.holdings = holdings; }
+	public List<Holding> getHoldings() { return this.holdings; }
+	public void setHoldings(List<Holding> holdings) { this.holdings = holdings; }
 
-	public TradeRecord[] getTradeHistory() { return this.tradeHistory; }
-	public void setTradeHistory(TradeRecord[] tradeHistory) { this.tradeHistory = tradeHistory; }
+	public List<TradeRecord> getTradeHistory() { return this.tradeHistory; }
+	public void setTradeHistory(List<TradeRecord> tradeHistory) { this.tradeHistory = tradeHistory; }
 
+	// holdings and tradeHistory already start empty (initialized above)
 	public void register() {
 		this.cashBalance = BigDecimal.ZERO;
-		this.holdings = new Holding[0];
-		this.tradeHistory = new TradeRecord[0];
 	}
 
 	public BigDecimal getTotalBalance() {
 		return BigDecimal.ZERO;
 	}
 }
-

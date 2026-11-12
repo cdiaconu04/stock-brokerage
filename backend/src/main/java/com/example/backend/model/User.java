@@ -2,6 +2,7 @@ package com.example.backend.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,6 +10,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
@@ -46,7 +49,11 @@ public class User implements UserDetails {
 
     public LocalDate createdAt;
 
-    public Long accountId;
+    // Stored as an account_id column on the users table
+    // cascade: saving the user also saves its account
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private Account account;
 
     // Functions
 
@@ -70,7 +77,12 @@ public class User implements UserDetails {
 
     public LocalDate getCreatedAt() { return this.createdAt; }
     public void setCreatedAt(LocalDate createdAt) { this.createdAt = createdAt; }
-    
+
+    // Not included in User JSON responses
+    @JsonIgnore
+    public Account getAccount() { return this.account; }
+    public void setAccount(Account account) { this.account = account; }
+
     public void register(String name, String email, String hashedPassword) {
         this.name = name;
         this.email = email;
@@ -78,9 +90,9 @@ public class User implements UserDetails {
         this.role = Role.USER;
         this.createdAt = LocalDate.now();
 
-        Account account = new Account();
-        account.register();
-        this.accountId = account.getId();
+        // Saved together with the user because of cascade
+        this.account = new Account();
+        this.account.register();
     }
 
     // Users log in with their email
