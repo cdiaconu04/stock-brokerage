@@ -10,10 +10,8 @@ public class FinnhubConfig {
 
     // HTTP client for Finnhub API, with the base URL and API key already set
     @Bean
-    public RestClient finnhubClient(
-            RestClient.Builder builder,
-            @Value("${FINNHUB_API_KEY}") String apiKey) {
-        return builder
+    public RestClient finnhubClient(@Value("${FINNHUB_API_KEY}") String apiKey) {
+        return RestClient.builder()
                 .baseUrl("https://finnhub.io/api/v1")
                 .defaultHeader("X-Finnhub-Token", apiKey)
                 .build();

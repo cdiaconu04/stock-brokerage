@@ -2,21 +2,25 @@ package com.example.backend.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "orders")
+// Index so worker can find PENDING orders without scanning whole table
+@Table(name = "orders", indexes = @Index(columnList = "status, createdAt"))
 public class Order {
     // Fields
     @Id
@@ -38,6 +42,21 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
+
+    // BUY / SELL only
+    private String ticker;
+
+    // DEPOSIT/WITHDRAW only
+    @Column(precision = 19, scale = 4)
+    private BigDecimal shares;
+
+    // DEPOSIT/WITHDRAW only
+    @Column(precision = 19, scale = 4)
+    private BigDecimal amount;
+
+    // Price per share the BUY/SELL actually filled at, set by the worker
+    @Column(precision = 19, scale = 4)
+    private BigDecimal fillPrice;
 
     private LocalDateTime createdAt;
     private LocalDateTime filledAt;
@@ -61,6 +80,18 @@ public class Order {
     public Account getAccount() { return this.account; }
     public void setAccount(Account account) { this.account = account; }
 
+    public String getTicker() { return this.ticker; }
+    public void setTicker(String ticker) { this.ticker = ticker; }
+
+    public BigDecimal getShares() { return this.shares; }
+    public void setShares(BigDecimal shares) { this.shares = shares; }
+
+    public BigDecimal getAmount() { return this.amount; }
+    public void setAmount(BigDecimal amount) { this.amount = amount; }
+
+    public BigDecimal getFillPrice() { return this.fillPrice; }
+    public void setFillPrice(BigDecimal fillPrice) { this.fillPrice = fillPrice; }
+
     public LocalDateTime getCreatedAt() { return this.createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
@@ -72,4 +103,15 @@ public class Order {
 
     public OrderStatus getStatus() { return this.status; }
     public void setStatus(OrderStatus status) { this.status = status; }
+
+    // New orders start as PENDING, worker fills or rejects it later
+    public void place(Account account, OrderType type, String ticker, BigDecimal shares, BigDecimal amount) {
+        this.account = account;
+        this.type = type;
+        this.ticker = ticker;
+        this.shares = shares;
+        this.amount = amount;
+        this.status = OrderStatus.PENDING;
+        this.createdAt = LocalDateTime.now();
+    }
 }
