@@ -1,11 +1,13 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 
 // Response class from Finnhub's GET /quote?symbol=TICKER
 // Map finnhub's 1 letter field names to something readable
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record FinnhubQuote(
     @JsonProperty("c") BigDecimal currentPrice,
     @JsonProperty("d") BigDecimal change,

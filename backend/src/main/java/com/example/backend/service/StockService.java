@@ -10,9 +10,12 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class StockService {
@@ -42,8 +45,23 @@ public class StockService {
         }
 
         List<Stock> stocks = new ArrayList<>();
-        
-        for (String ticker : cleaned) {
+
+        getPrices(cleaned).forEach((ticker, price) -> {
+            Stock stock = new Stock();
+
+            stock.setTicker(ticker);
+            stock.setCurrentPrice(price);
+            stocks.add(stock);
+        });
+
+        return stocks;
+    }
+
+    // Get current price(s) for given ticker(s)
+    public Map<String, BigDecimal> getPrices(List<String> tickers) {
+        Map<String, BigDecimal> prices = new LinkedHashMap<>();
+
+        for (String ticker : tickers) {
             FinnhubQuote quote;
 
             // API call
@@ -54,22 +72,18 @@ public class StockService {
                         .body(FinnhubQuote.class);
                         
             } catch (HttpClientErrorException.TooManyRequests e) {
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Stock data rate limit reached, try again shortly");
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Stock data rate limit reached, try again shortly", e);
             } catch (RestClientException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not fetch stock data");
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not fetch stock data", e);
             }
 
             if (quote == null || quote.isEmpty()) {
                 continue;
             }
 
-            Stock stock = new Stock();
-
-            stock.setTicker(ticker);
-            stock.setCurrentPrice(quote.currentPrice());
-            stocks.add(stock);
+            prices.put(ticker, quote.currentPrice());
         }
 
-        return stocks;
+        return prices;
     }
 }
