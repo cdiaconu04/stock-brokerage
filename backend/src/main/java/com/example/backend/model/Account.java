@@ -58,4 +58,27 @@ public class Account {
 	public BigDecimal getTotalBalance() {
 		return BigDecimal.ZERO;
 	}
+
+	public void deposit(BigDecimal amount) {
+		this.cashBalance = this.cashBalance.add(amount);
+	}
+
+	public void withdraw(BigDecimal amount) {
+		if (this.cashBalance.compareTo(amount) < 0) {
+			throw new IllegalStateException("Insufficient cash");
+		}
+		
+		this.cashBalance = this.cashBalance.subtract(amount);
+	}
+
+	public Holding findHolding(String ticker) {
+		for (Holding holding : this.holdings) {
+			if (holding.getTicker().equals(ticker)) {
+				return holding;
+			}
+		}
+
+		// Null if Account doesn't hold this stock
+		return null;
+	}
 }
