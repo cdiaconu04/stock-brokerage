@@ -81,4 +81,13 @@ public class Account {
 		// Null if Account doesn't hold this stock
 		return null;
 	}
+
+	public void addHolding(String ticker, BigDecimal shares, BigDecimal price) {
+		Holding holding = new Holding();
+
+		holding.createHolding(ticker, shares, price);
+		holding.setAccount(this);
+
+		this.holdings.add(holding);
+	}
 }
