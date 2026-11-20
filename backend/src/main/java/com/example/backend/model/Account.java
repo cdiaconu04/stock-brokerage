@@ -33,9 +33,6 @@ public class Account {
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Holding> holdings = new ArrayList<>();
 
-    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<TradeRecord> tradeHistory = new ArrayList<>();
-
 	// Functions
 
 	public Long getId() { return this.id; }
@@ -47,16 +44,8 @@ public class Account {
 	public List<Holding> getHoldings() { return this.holdings; }
 	public void setHoldings(List<Holding> holdings) { this.holdings = holdings; }
 
-	public List<TradeRecord> getTradeHistory() { return this.tradeHistory; }
-	public void setTradeHistory(List<TradeRecord> tradeHistory) { this.tradeHistory = tradeHistory; }
-
-	// holdings and tradeHistory already start empty (initialized above)
 	public void register() {
 		this.cashBalance = BigDecimal.ZERO;
-	}
-
-	public BigDecimal getTotalBalance() {
-		return BigDecimal.ZERO;
 	}
 
 	public void deposit(BigDecimal amount) {

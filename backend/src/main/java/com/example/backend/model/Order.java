@@ -46,11 +46,11 @@ public class Order {
     // BUY / SELL only
     private String ticker;
 
-    // DEPOSIT/WITHDRAW only
+    // BUY / SELL only
     @Column(precision = 19, scale = 4)
     private BigDecimal shares;
 
-    // DEPOSIT/WITHDRAW only
+    // DEPOSIT / WITHDRAW only
     @Column(precision = 19, scale = 4)
     private BigDecimal amount;
 
