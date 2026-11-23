@@ -55,3 +55,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.named('bootRun') {
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        jvmArgs '-Djavax.net.ssl.trustStoreType=Windows-ROOT'
+    }
+}
