@@ -4,6 +4,7 @@ import type { AuthStatus, LoginRequest, SignupRequest, User } from '../types/aut
 export interface AuthContextValue {
   status: AuthStatus
   user: User | null
+  token: string | null
   login: (request: LoginRequest) => Promise<void>
   signup: (request: SignupRequest) => Promise<void>
   logout: () => void

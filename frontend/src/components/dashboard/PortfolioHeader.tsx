@@ -1,6 +1,5 @@
 import { formatCurrency } from '../../lib/format'
 import { ChangeText } from './ChangeText'
-import styles from './PortfolioHeader.module.css'
 
 interface PortfolioHeaderProps {
   title: string
@@ -12,9 +11,11 @@ interface PortfolioHeaderProps {
 
 export function PortfolioHeader({ title, value, change, changePercent, caption }: PortfolioHeaderProps) {
   return (
-    <header className={styles.header}>
-      <h1 className={styles.title}>{title}</h1>
-      <p className={styles.value}>{formatCurrency(value)}</p>
+    <header className="mb-4 flex flex-col gap-1">
+      <h1 className="text-[15px] font-semibold text-ink-secondary">{title}</h1>
+      <p className="text-[clamp(32px,5vw,40px)] leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums">
+        {formatCurrency(value)}
+      </p>
       <ChangeText amount={change} percent={changePercent} caption={caption} />
     </header>
   )

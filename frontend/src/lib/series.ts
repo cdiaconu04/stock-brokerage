@@ -6,3 +6,5 @@ export function changeBetween(start: number, end: number) {
 }
 
 export const trendOf = (change: number): Trend => (change < 0 ? 'down' : 'up')
+
+export const trendClass = (trend: Trend) => (trend === 'up' ? 'trend-up' : 'trend-down')

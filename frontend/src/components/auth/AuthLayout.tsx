@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Logo } from '../ui/Logo'
-import styles from './AuthLayout.module.css'
 
 interface AuthLayoutProps {
   title: string
@@ -9,30 +8,39 @@ interface AuthLayoutProps {
   footer?: ReactNode
 }
 
-// Split screen: brand panel on the left (hidden on small screens), form on the right
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
-    <div className={styles.layout}>
-      <aside className={styles.brandPanel} aria-hidden="true">
+    <div className="grid min-h-svh grid-cols-2 max-[900px]:grid-cols-1">
+      <aside
+        className="flex flex-col justify-between gap-8 bg-accent px-14 py-10 text-on-accent max-[900px]:hidden"
+        aria-hidden="true"
+      >
         <Logo inverted />
         <div>
-          <p className={styles.headline}>Build your portfolio, one trade at a time.</p>
-          <svg className={styles.illustration} viewBox="0 0 400 160" preserveAspectRatio="none">
-            <path d="M0 130 L40 118 L80 124 L120 96 L160 104 L200 72 L240 84 L280 52 L320 60 L360 28 L400 18" />
+          <p className="mb-8 max-w-[14ch] text-[clamp(36px,4vw,56px)] leading-[1.05] font-bold tracking-[-0.03em]">
+            Build your portfolio, one trade at a time.
+          </p>
+          <svg className="h-40 w-full" viewBox="0 0 400 160" preserveAspectRatio="none">
+            <path
+              className="fill-none stroke-on-accent stroke-4 [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
+              d="M0 130 L40 118 L80 124 L120 96 L160 104 L200 72 L240 84 L280 52 L320 60 L360 28 L400 18"
+            />
           </svg>
         </div>
-        <p className={styles.tagline}>Commission-free investing in stocks you believe in.</p>
+        <p className="text-[15px] font-medium">Commission-free investing in stocks you believe in.</p>
       </aside>
 
-      <main className={styles.formColumn}>
-        <div className={styles.formInner}>
-          <div className={styles.mobileLogo}>
+      <main className="flex items-center justify-center px-6 py-12 max-[900px]:items-start max-[900px]:px-4 max-[900px]:py-10">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 hidden max-[900px]:block">
             <Logo />
           </div>
-          <h1 className={styles.title}>{title}</h1>
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          <h1 className="mb-2 text-[28px] font-bold tracking-[-0.02em] [&+form]:mt-7">{title}</h1>
+          {subtitle && <p className="mb-7 text-ink-secondary">{subtitle}</p>}
           {children}
-          {footer && <p className={styles.footer}>{footer}</p>}
+          {footer && (
+            <p className="mt-7 text-[14px] text-ink-secondary [&_a]:font-semibold [&_a]:text-ink">{footer}</p>
+          )}
         </div>
       </main>
     </div>

@@ -1,29 +1,32 @@
 import { cx } from '../../lib/cx'
 import { formatSignedCurrency, formatSignedPercent } from '../../lib/format'
-import { trendOf } from '../../lib/series'
-import styles from './ChangeText.module.css'
+import { trendClass, trendOf } from '../../lib/series'
 
 interface ChangeTextProps {
   amount?: number
-  percent: number // fraction
+  percent: number
   caption?: string
   size?: 'regular' | 'small'
 }
 
-// "▲ +$12.34 (+1.23%) Today" — the sign and arrow mean it never relies on color alone
 export function ChangeText({ amount, percent, caption, size = 'regular' }: ChangeTextProps) {
   const trend = trendOf(amount ?? percent)
   const percentText = formatSignedPercent(percent)
 
   return (
-    <span className={cx(styles.wrapper, styles[size])}>
-      <span className={cx(styles.change, `trend-${trend}`)}>
-        <span className={styles.arrow} aria-hidden="true">
+    <span
+      className={cx(
+        'inline-flex flex-wrap items-baseline gap-x-2 tabular-nums',
+        size === 'regular' ? 'text-[15px]' : 'text-[13px]',
+      )}
+    >
+      <span className={cx('inline-flex items-baseline gap-1 font-semibold text-(--trend-text)', trendClass(trend))}>
+        <span className="text-[0.7em]" aria-hidden="true">
           {trend === 'up' ? '▲' : '▼'}
         </span>
         {amount === undefined ? percentText : `${formatSignedCurrency(amount)} (${percentText})`}
       </span>
-      {caption && <span className={styles.caption}>{caption}</span>}
+      {caption && <span className="text-ink-secondary">{caption}</span>}
     </span>
   )
 }

@@ -1,7 +1,7 @@
 package com.example.backend.service;
 
 import com.example.backend.model.FinnhubQuote;
-import com.example.backend.model.Stock;
+import com.example.backend.model.StockResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -10,7 +10,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,7 +28,7 @@ public class StockService {
     }
 
     // Returns the current price for each ticker, if ticker is unknown, it's left out of the result
-    public List<Stock> getStocks(List<String> tickers) {
+    public List<StockResponse> getStocks(List<String> tickers) {
         // Clean up tickers
         List<String> cleaned = tickers.stream()
                 .map(t -> t.trim().toUpperCase(Locale.ROOT))
@@ -44,22 +43,17 @@ public class StockService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At most " + MAX_TICKERS + " tickers per request");
         }
 
-        List<Stock> stocks = new ArrayList<>();
+        List<StockResponse> stocks = new ArrayList<>();
 
-        getPrices(cleaned).forEach((ticker, price) -> {
-            Stock stock = new Stock();
-
-            stock.setTicker(ticker);
-            stock.setCurrentPrice(price);
-            stocks.add(stock);
-        });
+        getPrices(cleaned).forEach((ticker, quote) ->
+                stocks.add(new StockResponse(ticker, quote.currentPrice(), quote.change(), quote.changePercent())));
 
         return stocks;
     }
 
-    // Get current price(s) for given ticker(s)
-    public Map<String, BigDecimal> getPrices(List<String> tickers) {
-        Map<String, BigDecimal> prices = new LinkedHashMap<>();
+    // Get current quote(s) for given ticker(s)
+    public Map<String, FinnhubQuote> getPrices(List<String> tickers) {
+        Map<String, FinnhubQuote> prices = new LinkedHashMap<>();
 
         for (String ticker : tickers) {
             FinnhubQuote quote;
@@ -81,7 +75,7 @@ public class StockService {
                 continue;
             }
 
-            prices.put(ticker, quote.currentPrice());
+            prices.put(ticker, quote);
         }
 
         return prices;

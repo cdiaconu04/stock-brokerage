@@ -1,11 +1,10 @@
 import { formatCurrency } from '../../lib/format'
-import styles from './BuyingPower.module.css'
 
 export function BuyingPower({ amount }: { amount: number }) {
   return (
-    <div className={styles.row}>
-      <span className={styles.label}>Buying power</span>
-      <span className={styles.value}>{formatCurrency(amount)}</span>
+    <div className="flex items-center justify-between border-b border-line py-5">
+      <span className="font-semibold">Buying power</span>
+      <span className="font-semibold tabular-nums">{formatCurrency(amount)}</span>
     </div>
   )
 }

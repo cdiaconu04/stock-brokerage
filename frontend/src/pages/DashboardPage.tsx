@@ -1,68 +1,77 @@
-import { useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { BuyingPower } from '../components/dashboard/BuyingPower'
 import { PortfolioHeader } from '../components/dashboard/PortfolioHeader'
-import { PriceChart } from '../components/dashboard/PriceChart'
-import { RangeSelector } from '../components/dashboard/RangeSelector'
 import { StockSidebar } from '../components/dashboard/StockSidebar'
 import { TopNav } from '../components/dashboard/TopNav'
-import { BUYING_POWER, getHoldings, getPortfolioHistory, getWatchlist } from '../data/mockMarket'
-import { formatCurrency, formatPointTime, RANGE_LABELS } from '../lib/format'
-import { changeBetween, trendOf } from '../lib/series'
-import type { TimeRange } from '../types/market'
-import styles from './DashboardPage.module.css'
+import { Button } from '../components/ui/Button'
+import { FormAlert } from '../components/ui/FormAlert'
+import { Spinner } from '../components/ui/Spinner'
+import { getWatchlist } from '../data/mockMarket'
+import { usePortfolio, type PortfolioHolding } from '../hooks/usePortfolio'
+import type { StockQuote } from '../types/market'
+
+const STATUS = 'flex flex-col items-start gap-4 py-8'
 
 export function DashboardPage() {
-  const { user, logout } = useAuth()
-  const [range, setRange] = useState<TimeRange>('1D')
-  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const { user, token, logout } = useAuth()
+  const portfolio = usePortfolio(token)
 
-  // RequireAuth guarantees a user; this keeps TypeScript happy
   if (!user) return null
 
-  const history = getPortfolioHistory(range)
-  const first = history[0]
-  const last = history[history.length - 1]
-
-  // While scrubbing the chart, the header shows the hovered point instead of the latest value
-  const shown = activeIndex === null ? last : history[activeIndex]
-  const { change, changePercent } = changeBetween(first.value, shown.value)
-  const trend = trendOf(last.value - first.value)
-
-  const handleRangeChange = (next: TimeRange) => {
-    setRange(next)
-    setActiveIndex(null)
-  }
+  const holdings = portfolio.status === 'ready' ? portfolio.portfolio.holdings.map(toStockQuote) : []
 
   return (
-    <div className={styles.page}>
+    <div className="min-h-svh">
       <TopNav userName={user.name} onLogout={logout} />
 
-      <div className={styles.layout}>
-        <main className={styles.main}>
-          <PortfolioHeader
-            title="Investing"
-            value={shown.value}
-            change={change}
-            changePercent={changePercent}
-            caption={activeIndex === null ? RANGE_LABELS[range] : formatPointTime(shown.time, range)}
-          />
-          <PriceChart
-            points={history}
-            trend={trend}
-            activeIndex={activeIndex}
-            onActiveIndexChange={setActiveIndex}
-            baseline={range === '1D' ? first.value : undefined}
-            label={`Portfolio value, ${RANGE_LABELS[range].toLowerCase()}. Use arrow keys to explore.`}
-            formatTime={(time) => formatPointTime(time, range)}
-            formatValue={formatCurrency}
-          />
-          <RangeSelector value={range} onChange={handleRangeChange} trend={trend} />
-          <BuyingPower amount={BUYING_POWER} />
+      <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)_340px] gap-12 px-6 pt-8 pb-16 max-[960px]:grid-cols-1 max-[960px]:gap-8 max-[960px]:px-4 max-[960px]:pt-6 max-[960px]:pb-12">
+        <main className="min-w-0">
+          {portfolio.status === 'loading' && (
+            <div className={STATUS}>
+              <Spinner size="large" label="Loading your portfolio" />
+            </div>
+          )}
+
+          {portfolio.status === 'error' && (
+            <div className={STATUS}>
+              <FormAlert>{portfolio.message}</FormAlert>
+              <Button variant="secondary" onClick={portfolio.refresh}>
+                Try again
+              </Button>
+            </div>
+          )}
+
+          {portfolio.status === 'ready' && (
+            <>
+              <PortfolioHeader
+                title="Investing"
+                value={portfolio.portfolio.totalValue}
+                change={portfolio.portfolio.dayChange}
+                changePercent={portfolio.portfolio.dayChangePercent}
+                caption="Today"
+              />
+              {portfolio.portfolio.pricesUnavailable && (
+                <FormAlert>Live prices are unavailable right now, so holdings are shown at their average cost.</FormAlert>
+              )}
+              <BuyingPower amount={portfolio.portfolio.cash} />
+            </>
+          )}
         </main>
 
-        <StockSidebar holdings={getHoldings()} watchlist={getWatchlist()} />
+        <StockSidebar holdings={holdings} watchlist={getWatchlist()} />
       </div>
     </div>
   )
+}
+
+function toStockQuote(holding: PortfolioHolding): StockQuote {
+  return {
+    symbol: holding.ticker,
+    name: holding.ticker,
+    shares: holding.shares,
+    price: holding.price,
+    dayHistory: [],
+    dayChange: holding.dayChange,
+    dayChangePercent: holding.dayChangePercent,
+  }
 }

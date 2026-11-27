@@ -1,6 +1,6 @@
 package com.example.backend.controller;
 
-import com.example.backend.model.Stock;
+import com.example.backend.model.StockResponse;
 import com.example.backend.service.StockService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ public class StockController {
 
     // GET /api/stock?tickers=AAPL,MSFT,ETC
     @GetMapping
-    public List<Stock> getStocks(@RequestParam List<String> tickers) {
+    public List<StockResponse> getStocks(@RequestParam List<String> tickers) {
         return stockService.getStocks(tickers);
     }
 }

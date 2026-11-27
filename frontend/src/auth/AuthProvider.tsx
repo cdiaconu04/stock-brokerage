@@ -11,7 +11,7 @@ interface Session {
   user: User
 }
 
-// setTimeout can't wait longer than ~24.8 days
+// setTimeout can't wait longer than 25 days
 const MAX_TIMEOUT_MS = 2_147_483_647
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -62,7 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        // Forget the token only if the server rejected it (expired/invalid), not if it was unreachable
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) tokenStorage.clear()
         setStatus('unauthenticated')
       })
@@ -90,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user: session?.user ?? null, login, signup, logout }),
+    () => ({ status, user: session?.user ?? null, token: session?.token ?? null, login, signup, logout }),
     [status, session, login, signup, logout],
   )
 

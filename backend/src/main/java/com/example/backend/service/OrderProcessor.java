@@ -1,5 +1,6 @@
 package com.example.backend.service;
 
+import com.example.backend.model.FinnhubQuote;
 import com.example.backend.model.Order;
 import com.example.backend.model.OrderStatus;
 import com.example.backend.model.OrderType;
@@ -45,7 +46,7 @@ public class OrderProcessor {
                 .distinct()
                 .toList();
 
-        Map<String, BigDecimal> prices = null;
+        Map<String, FinnhubQuote> prices = null;
 
         if (!tickers.isEmpty()) {
             try {
@@ -63,7 +64,8 @@ public class OrderProcessor {
                     continue;
                 }
 
-                price = prices.get(order.getTicker());
+                FinnhubQuote quote = prices.get(order.getTicker());
+                price = quote == null ? null : quote.currentPrice();
             }
 
             // So that one failed order doesn't stop the rest from being processed

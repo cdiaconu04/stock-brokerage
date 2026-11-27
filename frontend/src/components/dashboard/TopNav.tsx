@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '../ui/Button'
 import { Logo } from '../ui/Logo'
-import styles from './TopNav.module.css'
 
 interface TopNavProps {
   userName: string
@@ -10,13 +9,13 @@ interface TopNavProps {
 
 export function TopNav({ userName, onLogout }: TopNavProps) {
   return (
-    <header className={styles.nav}>
-      <div className={styles.inner}>
-        <Link to="/" className={styles.home}>
+    <header className="sticky top-0 z-10 border-b border-line bg-page">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-6 max-[600px]:px-4">
+        <Link to="/" className="rounded-sm no-underline">
           <Logo />
         </Link>
-        <div className={styles.account}>
-          <span className={styles.userName}>{userName}</span>
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="truncate text-[14px] font-semibold text-ink-secondary max-[600px]:hidden">{userName}</span>
           <Button variant="secondary" onClick={onLogout}>
             Log out
           </Button>

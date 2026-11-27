@@ -1,6 +1,5 @@
 import type { StockQuote } from '../../types/market'
 import { StockRow } from './StockRow'
-import styles from './StockSidebar.module.css'
 
 interface StockSidebarProps {
   holdings: StockQuote[]
@@ -9,25 +8,38 @@ interface StockSidebarProps {
 
 export function StockSidebar({ holdings, watchlist }: StockSidebarProps) {
   return (
-    <aside className={styles.sidebar} aria-label="Your stocks">
-      <StockListSection title="Stocks" stocks={holdings} />
+    <aside
+      className="sticky top-[88px] self-start overflow-hidden rounded-md border border-line bg-surface max-[960px]:static"
+      aria-label="Your stocks"
+    >
+      <StockListSection title="Stocks" stocks={holdings} emptyText="You don't own any stocks yet." />
       <StockListSection title="Watchlist" stocks={watchlist} />
-      <p className={styles.disclaimer}>Prices are simulated demo data.</p>
+      <p className="border-t border-line px-5 py-3 text-[12px] text-ink-muted">Watchlist prices are simulated demo data.</p>
     </aside>
   )
 }
 
-function StockListSection({ title, stocks }: { title: string; stocks: StockQuote[] }) {
-  if (stocks.length === 0) return null
+interface StockListSectionProps {
+  title: string
+  stocks: StockQuote[]
+  emptyText?: string
+}
+
+function StockListSection({ title, stocks, emptyText }: StockListSectionProps) {
+  if (stocks.length === 0 && !emptyText) return null
 
   return (
-    <section className={styles.section}>
-      <h2 className={styles.heading}>{title}</h2>
-      <ul className={styles.list}>
-        {stocks.map((stock) => (
-          <StockRow key={stock.symbol} stock={stock} />
-        ))}
-      </ul>
+    <section className="border-line not-first:border-t">
+      <h2 className="px-5 pt-4 pb-1 text-[16px] font-bold">{title}</h2>
+      {stocks.length === 0 ? (
+        <p className="px-5 pt-2 pb-4 text-[14px] text-ink-secondary">{emptyText}</p>
+      ) : (
+        <ul className="pb-2">
+          {stocks.map((stock) => (
+            <StockRow key={stock.symbol} stock={stock} />
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

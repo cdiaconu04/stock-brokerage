@@ -1,5 +1,4 @@
 // Exactly like backend's account, order and stock
-// BigDecimal fields arrive as JSON numbers
 
 export interface Holding {
   id: number
@@ -36,9 +35,10 @@ export type PlaceOrderRequest =
   | { type: 'BUY' | 'SELL'; ticker: string; shares: number }
   | { type: 'DEPOSIT' | 'WITHDRAW'; amount: number }
 
-// Stock, from GET /api/stock
+// StockResponse, from GET /api/stock
 export interface Stock {
-  id: number | null
   ticker: string
   currentPrice: number
+  change: number
+  changePercent: number
 }

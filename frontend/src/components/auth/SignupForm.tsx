@@ -8,7 +8,6 @@ import { Button } from '../ui/Button'
 import { FormAlert } from '../ui/FormAlert'
 import { PasswordField } from '../ui/PasswordField'
 import { TextField } from '../ui/TextField'
-import styles from './AuthForm.module.css'
 
 const INITIAL_VALUES: SignupRequest = { name: '', email: '', password: '' }
 
@@ -25,7 +24,6 @@ export function SignupForm() {
     setFormError(null)
     setSubmitting(true)
     try {
-      // Signup returns a token, so the user is logged in and redirected straight away
       await signup(values)
     } catch (error) {
       setFormError(getAuthErrorMessage(error, 'signup'))
@@ -34,7 +32,7 @@ export function SignupForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
       {formError && <FormAlert>{formError}</FormAlert>}
       <TextField label="Full name" autoComplete="name" autoFocus {...fieldProps('name')} />
       <TextField label="Email" type="email" autoComplete="email" {...fieldProps('email')} />
@@ -44,7 +42,7 @@ export function SignupForm() {
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         {...fieldProps('password')}
       />
-      <Button type="submit" fullWidth loading={submitting} className={styles.submit}>
+      <Button type="submit" fullWidth loading={submitting} className="mt-2">
         Create account
       </Button>
     </form>

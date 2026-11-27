@@ -8,7 +8,6 @@ import { Button } from '../ui/Button'
 import { FormAlert } from '../ui/FormAlert'
 import { PasswordField } from '../ui/PasswordField'
 import { TextField } from '../ui/TextField'
-import styles from './AuthForm.module.css'
 
 const INITIAL_VALUES: LoginRequest = { email: '', password: '' }
 
@@ -25,7 +24,6 @@ export function LoginForm() {
     setFormError(null)
     setSubmitting(true)
     try {
-      // On success the route guard redirects to the dashboard
       await login(values)
     } catch (error) {
       setFormError(getAuthErrorMessage(error, 'login'))
@@ -34,11 +32,11 @@ export function LoginForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
       {formError && <FormAlert>{formError}</FormAlert>}
       <TextField label="Email" type="email" autoComplete="email" autoFocus {...fieldProps('email')} />
       <PasswordField label="Password" autoComplete="current-password" {...fieldProps('password')} />
-      <Button type="submit" fullWidth loading={submitting} className={styles.submit}>
+      <Button type="submit" fullWidth loading={submitting} className="mt-2">
         Log in
       </Button>
     </form>

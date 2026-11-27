@@ -1,9 +1,8 @@
 import { Spinner } from './Spinner'
-import styles from './FullPageLoader.module.css'
 
 export function FullPageLoader() {
   return (
-    <div className={styles.loader}>
+    <div className="grid min-h-svh place-items-center">
       <Spinner size="large" />
     </div>
   )

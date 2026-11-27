@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
-import styles from './FormAlert.module.css'
 
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
-    <div className={styles.alert} role="alert">
+    <div className="rounded-sm bg-danger-bg px-3.5 py-3 text-[14px] font-medium text-danger-text" role="alert">
       {children}
     </div>
   )
