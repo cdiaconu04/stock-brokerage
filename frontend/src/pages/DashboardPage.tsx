@@ -1,5 +1,6 @@
 import { useAuth } from '../auth/useAuth'
 import { BuyingPower } from '../components/dashboard/BuyingPower'
+import { OrderPanel } from '../components/dashboard/OrderPanel'
 import { PortfolioHeader } from '../components/dashboard/PortfolioHeader'
 import { StockSidebar } from '../components/dashboard/StockSidebar'
 import { TopNav } from '../components/dashboard/TopNav'
@@ -54,6 +55,12 @@ export function DashboardPage() {
                 <FormAlert>Live prices are unavailable right now, so holdings are shown at their average cost.</FormAlert>
               )}
               <BuyingPower amount={portfolio.portfolio.cash} />
+              <OrderPanel
+                token={token}
+                cash={portfolio.portfolio.cash}
+                holdings={portfolio.portfolio.holdings}
+                onOrderSettled={portfolio.refresh}
+              />
             </>
           )}
         </main>
