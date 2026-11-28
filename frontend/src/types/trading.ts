@@ -30,6 +30,13 @@ export interface Order {
   filledAt: string | null
 }
 
+// GET /api/orders
+export interface OrderPage {
+  orders: Order[]
+  page: number
+  hasMore: boolean
+}
+
 // BUY/SELL send ticker and shares, DEPOSIT/WITHDRAW amount
 export type PlaceOrderRequest =
   | { type: 'BUY' | 'SELL'; ticker: string; shares: number }

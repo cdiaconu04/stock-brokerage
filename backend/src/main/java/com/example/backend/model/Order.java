@@ -19,8 +19,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-// Index so worker can find PENDING orders without scanning whole table
-@Table(name = "orders", indexes = @Index(columnList = "status, createdAt"))
+// Indexes so the worker can find PENDING orders, and order history can find one account's orders, without scanning the whole table
+@Table(name = "orders", indexes = {
+        @Index(columnList = "status, createdAt"),
+        @Index(columnList = "account_id, createdAt")
+})
 public class Order {
     // Fields
     @Id

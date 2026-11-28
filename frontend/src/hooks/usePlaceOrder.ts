@@ -27,6 +27,7 @@ export function usePlaceOrder(token: string | null, onSettled: () => void) {
 
       setSubmitting(true)
       setOutcome(null)
+
       try {
         const placed = await ordersApi.place(token, request)
         const order = await waitUntilProcessed(token, placed, controller.signal)
@@ -35,7 +36,9 @@ export function usePlaceOrder(token: string | null, onSettled: () => void) {
         return order
       } catch (error) {
         if (controller.signal.aborted) return null
+
         setOutcome({ kind: 'error', message: getErrorMessage(error) })
+        
         return null
       } finally {
         if (!controller.signal.aborted) setSubmitting(false)
@@ -56,8 +59,7 @@ async function waitUntilProcessed(token: string, placed: Order, signal: AbortSig
 
   while (latest.status === 'PENDING' && Date.now() < deadline) {
     await wait(POLL_INTERVAL_MS, signal)
-    const orders = await ordersApi.list(token, signal)
-    latest = orders.find((order) => order.id === placed.id) ?? latest
+    latest = await ordersApi.get(token, placed.id, signal)
   }
   return latest
 }

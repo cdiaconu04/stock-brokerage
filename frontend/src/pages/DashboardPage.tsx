@@ -1,5 +1,7 @@
+import { useCallback, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { BuyingPower } from '../components/dashboard/BuyingPower'
+import { OrderHistory } from '../components/dashboard/OrderHistory'
 import { OrderPanel } from '../components/dashboard/OrderPanel'
 import { PortfolioHeader } from '../components/dashboard/PortfolioHeader'
 import { StockSidebar } from '../components/dashboard/StockSidebar'
@@ -16,6 +18,14 @@ const STATUS = 'flex flex-col items-start gap-4 py-8'
 export function DashboardPage() {
   const { user, token, logout } = useAuth()
   const portfolio = usePortfolio(token)
+  const [historyKey, setHistoryKey] = useState(0)
+  const { refresh } = portfolio
+
+  // After an order settles, reload both the balances and the history
+  const handleOrderSettled = useCallback(() => {
+    refresh()
+    setHistoryKey((key) => key + 1)
+  }, [refresh])
 
   if (!user) return null
 
@@ -59,8 +69,9 @@ export function DashboardPage() {
                 token={token}
                 cash={portfolio.portfolio.cash}
                 holdings={portfolio.portfolio.holdings}
-                onOrderSettled={portfolio.refresh}
+                onOrderSettled={handleOrderSettled}
               />
+              <OrderHistory token={token} reloadKey={historyKey} />
             </>
           )}
         </main>

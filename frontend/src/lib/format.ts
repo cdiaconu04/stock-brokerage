@@ -40,9 +40,18 @@ export const formatCurrency = (value: number) => currency.format(value)
 
 export const formatSignedCurrency = (value: number) => signedCurrency.format(value)
 
-// Takes a fraction: 0.0123 -> "+1.23%"
 export const formatSignedPercent = (fraction: number) => signedPercent.format(fraction)
 
 export const formatShares = (shares: number) => `${shareCount.format(shares)} ${shares === 1 ? 'share' : 'shares'}`
 
 export const formatPointTime = (time: number, range: TimeRange) => timeFormats[range].format(time)
+
+const dateTime = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
+export const formatDateTime = (isoString: string) => dateTime.format(new Date(isoString))

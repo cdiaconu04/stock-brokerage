@@ -3,11 +3,14 @@ package com.example.backend.service;
 import com.example.backend.model.Account;
 import com.example.backend.model.Holding;
 import com.example.backend.model.Order;
+import com.example.backend.model.OrderPage;
 import com.example.backend.model.OrderStatus;
 import com.example.backend.model.PlaceOrderRequest;
 import com.example.backend.repository.OrderRepository;
 import com.example.backend.repository.UserRepository;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Locale;
 
 @Service
 public class OrderService {
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
 
@@ -59,9 +63,20 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
-    // logged-in user's orders, newest first
-    public List<Order> getOrders(String email) {
-        return orderRepository.findByAccountOrderByCreatedAtDesc(getAccount(email));
+    // One page of the logged-in user's orders, newest first
+    public OrderPage getOrders(String email, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+
+        Slice<Order> slice = orderRepository.findByAccountOrderByCreatedAtDescIdDesc(
+                getAccount(email), PageRequest.of(safePage, safeSize));
+        return new OrderPage(slice.getContent(), safePage, slice.hasNext());
+    }
+
+    // 404 if the order doesn't exist or belongs to someone else
+    public Order getOrder(String email, Long id) {
+        return orderRepository.findByIdAndAccount(id, getAccount(email))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
     }
 
     // Fills or rejects one pending order, price is null for DEPOSIT/WITHDRAW

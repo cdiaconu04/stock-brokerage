@@ -1,4 +1,4 @@
-import type { Order, PlaceOrderRequest } from '../types/trading'
+import type { Order, OrderPage, PlaceOrderRequest } from '../types/trading'
 import { apiRequest } from './client'
 
 export const ordersApi = {
@@ -6,7 +6,10 @@ export const ordersApi = {
   place: (token: string, request: PlaceOrderRequest) =>
     apiRequest<Order>('/api/orders', { method: 'POST', body: request, token }),
 
-  // Newest first
-  list: (token: string, signal?: AbortSignal) =>
-    apiRequest<Order[]>('/api/orders', { token, signal }),
+  // Newest first, page starts at 0
+  list: (token: string, page = 0, size = 20, signal?: AbortSignal) =>
+    apiRequest<OrderPage>(`/api/orders?page=${page}&size=${size}`, { token, signal }),
+
+  get: (token: string, id: number, signal?: AbortSignal) =>
+    apiRequest<Order>(`/api/orders/${id}`, { token, signal }),
 }
